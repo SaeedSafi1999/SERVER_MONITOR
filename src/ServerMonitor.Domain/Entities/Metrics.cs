@@ -21,6 +21,9 @@ public class MetricSnapshot
     public double? CpuTemperatureC { get; set; }
     public double? CpuFrequencyMhz { get; set; }
 
+    /// <summary>Mean utilization across GPUs that reported a reading in this sample.</summary>
+    public double? GpuAveragePercent { get; set; }
+
     // Memory (bytes)
     public long MemTotal { get; set; }
     public long MemUsed { get; set; }

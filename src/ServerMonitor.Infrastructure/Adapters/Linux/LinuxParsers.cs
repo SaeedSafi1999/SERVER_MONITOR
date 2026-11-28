@@ -310,6 +310,9 @@ public static partial class LinuxParsers
             ServerId = serverId,
             Timestamp = timestamp,
             CpuPercent = Math.Round(cpu, 2),
+            GpuAveragePercent = Get(s, "gpu").Select(line =>
+                double.TryParse(line, NumberStyles.Float, Inv, out var percent) && percent is >= 0 and <= 100
+                    ? (double?)percent : null).Average(),
             CpuCores = cores.Length,
             PerCoreJson = JsonSerializer.Serialize(cores),
             Load1 = load1, Load5 = load5, Load15 = load15,

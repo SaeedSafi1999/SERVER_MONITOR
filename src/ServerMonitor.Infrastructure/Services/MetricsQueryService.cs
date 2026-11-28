@@ -54,6 +54,11 @@ public sealed class MetricsQueryService(IMonitorDbContext db, Monitoring.ISettin
             .Where(m => m.ServerId == serverId && m.Timestamp >= from && m.Timestamp <= to)
             .OrderBy(m => m.Timestamp).ToListAsync(ct);
 
+    public async Task<double?> AverageGpuAsync(int serverId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
+        await db.MetricSnapshots.AsNoTracking()
+            .Where(m => m.ServerId == serverId && m.Timestamp >= from && m.Timestamp <= to)
+            .AverageAsync(m => m.GpuAveragePercent, ct);
+
     public async Task<Dictionary<MetricSeries, Series>> MetricSeriesAsync(int serverId, DateTimeOffset from, DateTimeOffset to, IEnumerable<MetricSeries> which, int maxPoints = 300, CancellationToken ct = default)
     {
         var raw = await RawSnapshotsAsync(serverId, from, to, ct);

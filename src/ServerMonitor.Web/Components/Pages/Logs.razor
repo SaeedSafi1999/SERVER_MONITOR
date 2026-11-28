@@ -43,6 +43,7 @@
             <input class="form-check-input" type="checkbox" id="live" checked="@_live" @onchange="e => ToggleLive((bool)e.Value!)" />
             <label class="form-check-label small" for="live">Live</label>
         </div>
+        <GpuLogAverage @key="(_server.Id, _hours, _gpuAverageTo)" ServerId="_server.Id" From="@_gpuAverageTo.AddHours(-_hours)" To="_gpuAverageTo" />
         <div class="ms-auto d-flex gap-2">
             <button class="btn btn-sm btn-outline-light" @onclick="ReloadAsync" disabled="@_loading"><i class="bi bi-arrow-clockwise"></i></button>
             <button class="btn btn-sm btn-outline-light" @onclick="ExportAsync"><i class="bi bi-download me-1"></i>Export</button>
@@ -107,6 +108,7 @@
     private string _source = "";
     private LogLevelKind _minLevel = LogLevelKind.Unknown;
     private int _hours = 1;
+    private DateTimeOffset _gpuAverageTo;
     private string _search = "";
     private bool _live, _loading;
     private string? _error;
@@ -144,7 +146,8 @@
     {
         if (_server is null) return;
         _entries = [];
-        await FetchAsync(DateTimeOffset.UtcNow.AddHours(-_hours), 1000);
+        _gpuAverageTo = DateTimeOffset.UtcNow;
+        await FetchAsync(_gpuAverageTo.AddHours(-_hours), 1000);
         await Audit.WriteAsync("logs.view", "Server", _server.Id.ToString(), _source);
     }
 
@@ -178,6 +181,8 @@
             {
                 var since = _entries.Count > 0 ? _entries[^1].Timestamp.AddSeconds(-1) : DateTimeOffset.UtcNow.AddMinutes(-5);
                 await FetchAsync(since, 500);
+                var now = DateTimeOffset.UtcNow;
+                if (_server is not null && now - _gpuAverageTo >= TimeSpan.FromMinutes(1)) _gpuAverageTo = now;
                 StateHasChanged();
             }), null, 5000, 5000);
     }

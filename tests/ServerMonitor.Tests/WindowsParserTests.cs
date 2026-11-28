@@ -24,12 +24,26 @@ public class WindowsParserTests
  "handles":50000,"sessions":2,"temp":null}
 """;
 
+    [Theory]
+    [InlineData("0", 0.0)]
+    [InlineData("37.5", 37.5)]
+    [InlineData("null", null)]
+    [InlineData("101", null)]
+    public void Preserves_only_valid_gpu_averages(string gpu, double? expected)
+    {
+        var json = MetricsJson.Insert(MetricsJson.LastIndexOf('}'), $",\"gpu\":{gpu}");
+        var sample = WindowsParsers.ParseMetrics(3, json, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(expected, sample.Snapshot.GpuAveragePercent);
+    }
+
     [Fact]
     public void Computes_rates_from_raw_counters()
     {
         var now = new DateTimeOffset(2026, 10, 31, 12, 0, 0, TimeSpan.Zero);
         var s = WindowsParsers.ParseMetrics(3, MetricsJson, now);
         var m = s.Snapshot;
+        Assert.Null(m.GpuAveragePercent);
         Assert.Equal(50, m.CpuPercent);                 // idle 0.5 s of 1 s
         Assert.Equal(new[] { 75.0, 25.0 }, s.PerCoreUsage);
         Assert.Equal(2, m.CpuCores);

@@ -137,6 +137,8 @@ public static class WindowsParsers
             ServerId = serverId,
             Timestamp = timestamp,
             CpuPercent = total,
+            GpuAveragePercent = r.TryGetProperty("gpu", out var gpu) && gpu.ValueKind == JsonValueKind.Number
+                && gpu.TryGetDouble(out var percent) && percent is >= 0 and <= 100 ? percent : null,
             CpuCores = (int)L(r, "cores") is > 0 and var c ? c : cores.Length,
             PerCoreJson = JsonSerializer.Serialize(cores),
             // Windows has no load average; processor queue length is the closest equivalent.

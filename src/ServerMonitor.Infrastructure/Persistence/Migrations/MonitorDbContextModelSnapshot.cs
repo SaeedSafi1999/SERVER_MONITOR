@@ -508,6 +508,9 @@ namespace ServerMonitor.Infrastructure.Persistence.Migrations
                     b.Property<double?>("DiskWriteLatencyMs")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("GpuAveragePercent")
+                        .HasColumnType("double precision");
+
                     b.Property<double?>("Load1")
                         .HasColumnType("double precision");
 

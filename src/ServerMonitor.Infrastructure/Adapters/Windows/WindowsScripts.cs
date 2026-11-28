@@ -35,9 +35,25 @@ $ad=@(Get-NetAdapter|%{$st=Get-NetAdapterStatistics -Name $_.Name;[pscustomobjec
 $h=(Get-Process|Measure-Object HandleCount -Sum).Sum
 $q=@(quser 2>$null).Count;if($q -gt 0){$q--}
 $tz=$null;$t=Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature;if($t){$tz=(@($t)[0].CurrentTemperature/10)-273.15}
+$gpu=$null
+try {
+ $devices=@{}
+ $engines=Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -OperationTimeoutSec 2 -ErrorAction Stop |
+  Where-Object { $null -ne $_.UtilizationPercentage -and $_.UtilizationPercentage -le 100 -and $_.Name -match '^pid_\d+_luid_' } |
+  Group-Object { $_.Name -replace '^pid_\d+_', '' }
+ # Add process contributions to each engine, then use the busiest engine for each GPU.
+ foreach($engine in $engines) {
+  if($engine.Name -match '^(luid_[^_]+_[^_]+_phys_\d+)_eng_') {
+   $device=$Matches[1]
+   $busy=[Math]::Min(100, ($engine.Group | Measure-Object UtilizationPercentage -Sum).Sum)
+   $devices[$device]=[Math]::Max([double]$devices[$device], $busy)
+  }
+ }
+ if($devices.Count -gt 0){$gpu=($devices.Values | Measure-Object -Average).Average}
+} catch {}
 [pscustomobject]@{a=$a;b=$b;host=$env:COMPUTERNAME;os=$o.Caption+' '+$o.Version;memTotalKb=[int64]$o.TotalVisibleMemorySize;memFreeKb=[int64]$o.FreePhysicalMemory;
 boot=$o.LastBootUpTime.ToUniversalTime().ToString('o');cores=($p|Measure-Object NumberOfLogicalProcessors -Sum).Sum;mhz=($p|Measure-Object CurrentClockSpeed -Average).Average;
-procs=[int]$sy.Processes;threads=[int]$sy.Threads;queue=[int]$sy.ProcessorQueueLength;disks=$ld;page=$pf;tcp=$tc;listen=$ls;adapters=$ad;handles=[int64]$h;sessions=$q;temp=$tz}|ConvertTo-Json -Compress -Depth 5
+procs=[int]$sy.Processes;threads=[int]$sy.Threads;queue=[int]$sy.ProcessorQueueLength;disks=$ld;page=$pf;tcp=$tc;listen=$ls;adapters=$ad;handles=[int64]$h;sessions=$q;temp=$tz;gpu=$gpu}|ConvertTo-Json -Compress -Depth 5
 """;
 
     public const string Processes =

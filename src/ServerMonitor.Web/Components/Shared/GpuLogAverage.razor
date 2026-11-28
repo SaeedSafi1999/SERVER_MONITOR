@@ -1,0 +1,36 @@
+@implements IDisposable
+@inject IServiceScopeFactory Scopes
+@inject ILogger<GpuLogAverage> Logger
+
+<span class="small text-secondary" title="Average GPU utilization over the selected time range">Avg GPU <strong>@Fmt.Pct(_average)</strong></span>
+
+@code {
+    [Parameter] public int ServerId { get; set; }
+    [Parameter] public DateTimeOffset From { get; set; }
+    [Parameter] public DateTimeOffset To { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private double? _average;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var ct = _cts.Token;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var metrics = scope.ServiceProvider.GetRequiredService<MetricsQueryService>();
+            _average = await metrics.AverageGpuAsync(ServerId, From, To, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not load average GPU utilization for server {ServerId}", ServerId);
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

@@ -77,11 +77,24 @@ lo unknown
 @@end
 """;
 
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("N/A\nNaN\n101\n-1", null)]
+    [InlineData("0\n80\nN/A", 40.0)]
+    public void Averages_only_valid_gpu_readings(string readings, double? expected)
+    {
+        var output = MetricsOutput.Replace("@@end", $"@@gpu\n{readings}\n@@end", StringComparison.Ordinal);
+        var sample = LinuxParsers.ParseMetrics(7, output, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(expected, sample.Snapshot.GpuAveragePercent);
+    }
+
     [Fact]
     public void Parses_cpu_memory_disk_network_from_two_samples()
     {
         var s = LinuxParsers.ParseMetrics(7, MetricsOutput, DateTimeOffset.UnixEpoch);
         var m = s.Snapshot;
+        Assert.Null(m.GpuAveragePercent);
 
         // aggregate: total delta = (1100+550+8300+550) - (1000+500+8000+500) = 500; idle delta = (8300+550)-(8000+500) = 350
         Assert.Equal(30, m.CpuPercent, 2);

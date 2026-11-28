@@ -44,6 +44,9 @@ internal static class LinuxScripts
         "echo @@filenr; cat /proc/sys/fs/file-nr 2>/dev/null; " +
         "echo @@sessions; who 2>/dev/null | wc -l; " +
         "echo @@ifstate; for i in /sys/class/net/*; do echo \"$(basename $i) $(cat $i/operstate 2>/dev/null) $(cat $i/speed 2>/dev/null)\"; done; " +
+        "echo @@gpu; if command -v timeout >/dev/null 2>&1; then " +
+        "timeout -k 1 2 sh -c 'if command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits; fi' 2>/dev/null; " +
+        "timeout -k 1 2 sh -c 'for f in /sys/class/drm/card[0-9]*/device/gpu_busy_percent; do if [ -r \"$f\" ]; then cat \"$f\"; fi; done' 2>/dev/null; fi; " +
         "echo @@end";
 
     /// <summary>Per-process CPU sampled over one second from /proc/[pid]/stat (instantaneous, unlike `ps pcpu`).</summary>
