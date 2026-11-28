@@ -47,7 +47,7 @@ else
         case "overview":
             <div class="stat-grid">
                 <StatCard Label="CPU" Value="@Fmt.Pct(snap?.CpuPercent)" Sub="@($"{snap?.CpuCores} cores · {Fmt.Num(snap?.CpuFrequencyMhz, "0")} MHz")" Icon="bi-cpu" Kind="@Fmt.LevelClass(snap?.CpuPercent, 75, 90)" />
-                <StatCard Label="Avg GPU" Value="@Fmt.Pct(snap?.GpuAveragePercent)" Sub="Latest sample" Icon="bi-gpu-card" />
+                <StatCard Label="Avg GPU" Value="@Fmt.Pct(snap?.GpuAveragePercent)" Sub="Latest sample" Icon="bi-gpu-card" Kind="@Fmt.LevelClass(snap?.GpuAveragePercent)" />
                 <StatCard Label="Memory" Value="@Fmt.Pct(snap?.MemPercent)" Sub="@($"{Fmt.Bytes(snap?.MemUsed)} / {Fmt.Bytes(snap?.MemTotal)}")" Icon="bi-memory" Kind="@Fmt.LevelClass(snap?.MemPercent, 80, 90)" />
                 <StatCard Label="Disk" Value="@Fmt.Pct(snap?.DiskPercent)" Sub="@($"{Fmt.Bytes(snap?.DiskUsed)} / {Fmt.Bytes(snap?.DiskTotal)}")" Icon="bi-device-hdd" Kind="@Fmt.LevelClass(snap?.DiskPercent, 80, 90)" />
                 <StatCard Label="Load (1/5/15)" Value="@($"{Fmt.Num(snap?.Load1)} / {Fmt.Num(snap?.Load5)} / {Fmt.Num(snap?.Load15)}")" Sub="@(_server.IsWindows ? "processor queue length" : "run-queue average")" Icon="bi-bar-chart" />
