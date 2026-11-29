@@ -70,6 +70,7 @@ else
                 {
                     <MeterBar Label="CPU" Value="snap.CpuPercent" />
                     <MeterBar Label="RAM" Value="snap.MemPercent" Text="@($"{Fmt.Pct(snap.MemPercent)} of {Fmt.Bytes(snap.MemTotal)}")" />
+                    <MeterBar Label="GPU" Value="snap.GpuAveragePercent" />
                     <MeterBar Label="Disk" Value="snap.DiskPercent" Text="@($"{Fmt.Pct(snap.DiskPercent)} of {Fmt.Bytes(snap.DiskTotal)}")" />
                     <div class="d-flex justify-content-between small">
                         <span class="text-secondary"><i class="bi bi-arrow-down"></i> @Fmt.Rate(snap.NetRxBytesPerSec)</span>
